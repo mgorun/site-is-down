@@ -1,0 +1,35 @@
+name: Verifica site-uri
+
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"   # la 15 minute
+  workflow_dispatch:
+    inputs:
+      test:
+        description: Trimite doar un mesaj de proba
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: verifica-site-uri
+
+jobs:
+  verifica:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Mesaj de proba
+        if: ${{ inputs.test }}
+        run: python3 verifica.py --test
+
+      - name: Verifica site-urile
+        if: ${{ !inputs.test }}
+        run: python3 verifica.py
